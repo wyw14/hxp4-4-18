@@ -40,6 +40,7 @@ class Game {
     binaryStream: HTMLElement;
     foundCount: HTMLElement;
     audioToggle: HTMLButtonElement;
+    archiveList: HTMLElement;
   };
 
   constructor() {
@@ -61,7 +62,8 @@ class Game {
       signalDescription: get('signalOverlay').querySelector('.signal-description') as HTMLElement,
       binaryStream: get('signalOverlay').querySelector('.binary-stream') as HTMLElement,
       foundCount: get('foundCount'),
-      audioToggle: get('audioToggle') as HTMLButtonElement
+      audioToggle: get('audioToggle') as HTMLButtonElement,
+      archiveList: get('archiveList')
     };
   }
 
@@ -70,6 +72,7 @@ class Game {
       const signalsData = await this.loadSignals();
       this.signals = signalsData.signals;
       this.weatherSystem = new WeatherSystem(signalsData.weatherConfig);
+      this.initArchive();
     } catch (e) {
       console.error('Failed to load signals:', e);
       return;
@@ -134,6 +137,94 @@ class Game {
     return response.json();
   }
 
+  private initArchive(): void {
+    this.elements.archiveList.innerHTML = '';
+    this.signals.forEach((signal, index) => {
+      const item = this.createArchiveItem(signal, index + 1, false);
+      this.elements.archiveList.appendChild(item);
+    });
+  }
+
+  private createArchiveItem(signal: Signal, number: number, discovered: boolean): HTMLElement {
+    const item = document.createElement('div');
+    item.className = `archive-item ${discovered ? 'discovered' : 'undiscovered'}`;
+    item.dataset.signalId = signal.id;
+
+    const num = document.createElement('div');
+    num.className = 'archive-item-number';
+    num.textContent = `CH.${String(number).padStart(2, '0')}`;
+    item.appendChild(num);
+
+    const noise = document.createElement('div');
+    noise.className = 'noise-overlay';
+    item.appendChild(noise);
+
+    const name = document.createElement('div');
+    name.className = 'archive-item-name';
+    name.textContent = discovered ? signal.name : '??? UNKNOWN ???';
+    item.appendChild(name);
+
+    const desc = document.createElement('div');
+    desc.className = 'archive-item-description';
+    desc.textContent = discovered ? signal.description : 'Signal not yet discovered';
+    item.appendChild(desc);
+
+    if (discovered) {
+      const freq = document.createElement('div');
+      freq.className = 'archive-item-frequency';
+
+      const vhfBand = document.createElement('div');
+      vhfBand.className = 'freq-band';
+      const vhfLabel = document.createElement('div');
+      vhfLabel.className = 'freq-label';
+      vhfLabel.textContent = 'VHF';
+      const vhfValue = document.createElement('div');
+      vhfValue.className = 'freq-value';
+      vhfValue.textContent = `${signal.vhfRange[0]}-${signal.vhfRange[1]} MHz`;
+      vhfBand.appendChild(vhfLabel);
+      vhfBand.appendChild(vhfValue);
+
+      const uhfBand = document.createElement('div');
+      uhfBand.className = 'freq-band';
+      const uhfLabel = document.createElement('div');
+      uhfLabel.className = 'freq-label';
+      uhfLabel.textContent = 'UHF';
+      const uhfValue = document.createElement('div');
+      uhfValue.className = 'freq-value';
+      uhfValue.textContent = `${signal.uhfRange[0]}-${signal.uhfRange[1]} MHz`;
+      uhfBand.appendChild(uhfLabel);
+      uhfBand.appendChild(uhfValue);
+
+      freq.appendChild(vhfBand);
+      freq.appendChild(uhfBand);
+      item.appendChild(freq);
+
+      const binary = document.createElement('div');
+      binary.className = 'archive-item-binary';
+      binary.textContent = signal.fragmentPath;
+      item.appendChild(binary);
+    } else {
+      const status = document.createElement('div');
+      status.style.marginTop = '8px';
+      const unknownBadge = document.createElement('span');
+      unknownBadge.className = 'unknown-status';
+      unknownBadge.textContent = '● UNDISCOVERED';
+      status.appendChild(unknownBadge);
+      item.appendChild(status);
+    }
+
+    return item;
+  }
+
+  private updateArchiveItem(signal: Signal): void {
+    const item = this.elements.archiveList.querySelector(`[data-signal-id="${signal.id}"]`);
+    if (item) {
+      const index = this.signals.findIndex(s => s.id === signal.id);
+      const newItem = this.createArchiveItem(signal, index + 1, true);
+      item.replaceWith(newItem);
+    }
+  }
+
   private updateSignalMatch(): void {
     this.currentMatch = findBestSignalMatch(this.tuner, this.signals, this.weatherOffset);
   }
@@ -177,6 +268,7 @@ class Game {
         if (!this.foundSignals.has(signal.id)) {
           this.foundSignals.add(signal.id);
           this.elements.foundCount.textContent = `Signals found: ${this.foundSignals.size} / ${this.signals.length}`;
+          this.updateArchiveItem(signal);
         }
       }
     }

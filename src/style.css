@@ -328,3 +328,216 @@ html, body {
 #foundCount {
   color: #6a5a3a;
 }
+
+.main-container {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.channel-archive {
+  width: 320px;
+  background: linear-gradient(145deg, #1a1410, #0f0c08);
+  border: 2px solid #2a2420;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow:
+    0 0 0 2px #0a0806,
+    0 15px 50px rgba(0, 0, 0, 0.8),
+    inset 0 2px 4px rgba(255, 255, 255, 0.03);
+}
+
+.archive-header {
+  text-align: center;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #2a2420;
+}
+
+.archive-title {
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  color: #ccaa66;
+  text-shadow: 0 0 8px rgba(204, 170, 102, 0.4);
+}
+
+.archive-subtitle {
+  font-size: 11px;
+  color: #5a4a3a;
+  letter-spacing: 2px;
+  margin-top: 4px;
+}
+
+.archive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.archive-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.archive-list::-webkit-scrollbar-track {
+  background: #0a0806;
+  border-radius: 3px;
+}
+
+.archive-list::-webkit-scrollbar-thumb {
+  background: #3a3025;
+  border-radius: 3px;
+}
+
+.archive-item {
+  background: linear-gradient(145deg, #16120e, #0d0a07);
+  border: 1px solid #25201a;
+  border-radius: 8px;
+  padding: 14px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.archive-item.discovered {
+  border-color: #3a5a3a;
+  box-shadow:
+    inset 0 0 20px rgba(0, 255, 100, 0.05),
+    0 0 12px rgba(0, 255, 100, 0.1);
+}
+
+.archive-item.undiscovered {
+  opacity: 0.7;
+}
+
+.archive-item-number {
+  font-size: 10px;
+  color: #5a4a3a;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.archive-item.discovered .archive-item-number {
+  color: #6a9a6a;
+}
+
+.archive-item-name {
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #aaffcc;
+  text-shadow: 0 0 6px rgba(0, 255, 136, 0.5);
+  margin-bottom: 6px;
+}
+
+.archive-item.undiscovered .archive-item-name {
+  color: #4a4a4a;
+  text-shadow: none;
+  font-style: italic;
+}
+
+.archive-item-description {
+  font-size: 11px;
+  color: #88aa88;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.archive-item.undiscovered .archive-item-description {
+  color: #3a3a3a;
+}
+
+.archive-item-frequency {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.freq-band {
+  flex: 1;
+  background: #0a0806;
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+.freq-label {
+  font-size: 9px;
+  color: #5a4a3a;
+  letter-spacing: 1px;
+  margin-bottom: 2px;
+}
+
+.freq-value {
+  font-size: 11px;
+  color: #ccaa66;
+  font-weight: bold;
+}
+
+.archive-item.undiscovered .freq-value {
+  color: #3a3a3a;
+}
+
+.archive-item-binary {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #00ff66;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 6px 8px;
+  border-radius: 4px;
+  word-break: break-all;
+  opacity: 0.8;
+  border: 1px solid rgba(0, 255, 100, 0.2);
+}
+
+.archive-item.undiscovered .archive-item-binary {
+  color: #333;
+  border-color: #222;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.noise-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.4'/%3E%3C/svg%3E");
+  background-size: 100px 100px;
+}
+
+.archive-item.undiscovered .noise-overlay {
+  opacity: 0.6;
+  animation: noiseShift 0.2s steps(4) infinite;
+}
+
+@keyframes noiseShift {
+  0% { background-position: 0 0; }
+  25% { background-position: 10px -5px; }
+  50% { background-position: -5px 10px; }
+  75% { background-position: 5px 5px; }
+  100% { background-position: 0 0; }
+}
+
+.unknown-status {
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #666;
+  background: #1a1a1a;
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid #333;
+  animation: pulseUnknown 2s ease-in-out infinite;
+}
+
+@keyframes pulseUnknown {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
